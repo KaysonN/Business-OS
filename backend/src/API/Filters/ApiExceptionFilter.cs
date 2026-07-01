@@ -17,6 +17,7 @@ public class ApiExceptionFilter : IExceptionFilter
     {
         var (statusCode, title) = context.Exception switch
         {
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             NotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),

@@ -15,12 +15,14 @@ export interface AuthResponse {
   accessToken: string
   expiresAt: string
   user: User
+  permissions: string[]
 }
 
 export interface StoredAuth {
   accessToken: string
   expiresAt: string
   user: User
+  permissions: string[]
 }
 
 export interface ApiError {
@@ -49,5 +51,12 @@ export interface UpdateUserRequest {
   fullName: string
   role: string
   isActive: boolean
+  password?: string
+}
+
+export interface UpdateProfileRequest {
+  username: string
+  email: string
+  fullName: string
   password?: string
 }

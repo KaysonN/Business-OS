@@ -2,6 +2,7 @@ using System.Text;
 using BusinessOS.Application;
 using BusinessOS.Infrastructure;
 using BusinessOS.Infrastructure.Persistence.Seed;
+using BusinessOS.API.Authorization;
 using BusinessOS.API.Filters;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
@@ -100,6 +101,8 @@ try
         options.FallbackPolicy = new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
             .Build();
+
+        AuthorizationPolicies.Register(options);
     });
 
     builder.Services.AddCors(options =>

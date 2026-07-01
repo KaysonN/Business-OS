@@ -1,4 +1,5 @@
 using BusinessOS.Application.Abstractions;
+using BusinessOS.Application.Common.Authorization;
 using BusinessOS.Application.Common.Exceptions;
 using BusinessOS.Application.Common.Mappings;
 using BusinessOS.Application.Common.Models;
@@ -11,15 +12,22 @@ public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, UserD
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly ICurrentUserService _currentUser;
 
-    public CreateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+    public CreateUserCommandHandler(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        ICurrentUserService currentUser)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _currentUser = currentUser;
     }
 
     public async Task<UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
     {
+        AuthorizationGuard.EnsurePermission(_currentUser, Permissions.UsersCreate);
+
         if (await _userRepository.UsernameExistsAsync(request.Username, cancellationToken: cancellationToken))
         {
             throw new ConflictException("A user with this username already exists.");

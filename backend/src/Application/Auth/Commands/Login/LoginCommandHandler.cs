@@ -1,4 +1,5 @@
 using BusinessOS.Application.Abstractions;
+using BusinessOS.Application.Common.Authorization;
 using BusinessOS.Application.Common.Exceptions;
 using BusinessOS.Application.Common.Mappings;
 using BusinessOS.Application.Common.Models;
@@ -51,6 +52,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
         return new AuthResponse(
             token,
             DateTime.UtcNow.AddMinutes(expirationMinutes),
-            UserMapper.ToDto(user));
+            UserMapper.ToDto(user),
+            RolePermissionMapper.GetPermissions(user.Role));
     }
 }

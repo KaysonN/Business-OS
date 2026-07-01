@@ -1,4 +1,5 @@
 using BusinessOS.Application.Abstractions;
+using BusinessOS.Application.Common.Authorization;
 using BusinessOS.Application.Common.Exceptions;
 using BusinessOS.Application.Common.Mappings;
 using BusinessOS.Application.Common.Models;
@@ -10,15 +11,22 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
 {
     private readonly IUserRepository _userRepository;
     private readonly IPasswordHasher _passwordHasher;
+    private readonly ICurrentUserService _currentUser;
 
-    public UpdateUserCommandHandler(IUserRepository userRepository, IPasswordHasher passwordHasher)
+    public UpdateUserCommandHandler(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        ICurrentUserService currentUser)
     {
         _userRepository = userRepository;
         _passwordHasher = passwordHasher;
+        _currentUser = currentUser;
     }
 
     public async Task<UserDto> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
     {
+        AuthorizationGuard.EnsurePermission(_currentUser, Permissions.UsersUpdate);
+
         var user = await _userRepository.GetByIdAsync(request.Id, cancellationToken);
 
         if (user is null)

@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { usePermissions } from '@/features/auth/hooks/usePermissions'
 import type { User } from '@/features/auth/types/auth.types'
 import {
   createUser,
@@ -27,6 +28,9 @@ type FormMode = 'closed' | 'create' | 'edit'
 
 export function UsersPage() {
   const queryClient = useQueryClient()
+  const { canManageUsers, hasPermission } = usePermissions()
+  const canUpdateUsers = hasPermission('users:update')
+  const canDeleteUsers = hasPermission('users:delete')
   const [formMode, setFormMode] = useState<FormMode>('closed')
   const [selectedUser, setSelectedUser] = useState<User | null>(null)
 
@@ -112,7 +116,7 @@ export function UsersPage() {
           <h1 className="text-2xl font-bold tracking-tight text-foreground">Users</h1>
           <p className="text-muted-foreground">Manage system user accounts.</p>
         </div>
-        {formMode === 'closed' && (
+        {formMode === 'closed' && canManageUsers && (
           <Button onClick={openCreate}>
             <Plus className="h-4 w-4" aria-hidden />
             New user
@@ -160,7 +164,9 @@ export function UsersPage() {
                   <TableHead>Email</TableHead>
                   <TableHead>Role</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  {(canUpdateUsers || canDeleteUsers) && (
+                    <TableHead className="text-right">Actions</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -179,21 +185,27 @@ export function UsersPage() {
                         {user.isActive ? 'Active' : 'Inactive'}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => openEdit(user)} aria-label={`Edit ${user.fullName}`}>
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => handleDelete(user)}
-                          aria-label={`Delete ${user.fullName}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </TableCell>
+                    {(canUpdateUsers || canDeleteUsers) && (
+                      <TableCell className="text-right">
+                        <div className="flex justify-end gap-2">
+                          {canUpdateUsers && (
+                            <Button variant="ghost" size="icon" onClick={() => openEdit(user)} aria-label={`Edit ${user.fullName}`}>
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                          )}
+                          {canDeleteUsers && (
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleDelete(user)}
+                              aria-label={`Delete ${user.fullName}`}
+                            >
+                              <Trash2 className="h-4 w-4 text-destructive" />
+                            </Button>
+                          )}
+                        </div>
+                      </TableCell>
+                    )}
                   </TableRow>
                 ))}
               </TableBody>
