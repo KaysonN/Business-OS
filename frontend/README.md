@@ -27,15 +27,24 @@ Frontend do **Business OS**, desenvolvido com foco em experiência do usuário, 
 - **Dark Mode** — Suporte nativo a tema claro e escuro, com preferência persistida pelo usuário.
 - **Fácil manutenção** — Tipagem forte com TypeScript, validação com Zod e padrões consistentes de organização de pastas.
 
-## Como executar
+## Authentication flow
+
+| Route | Access |
+|---|---|
+| `/login` | Public (guest only) |
+| `/` | Protected |
+| `/users` | Protected |
+
+Default credentials: `admin@businessos.com` / `admin`
 
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev      # http://localhost:5173
+npm run test:run # login tests
 ```
 
-App disponível em `http://localhost:5173`.
+API requests are proxied to `http://localhost:5143` in development.
 
 ## Estrutura
 

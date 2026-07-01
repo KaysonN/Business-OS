@@ -28,15 +28,46 @@ Backend do **Business OS**, desenvolvido com foco em manutenibilidade, escalabil
 - **Escalabilidade** — Separação entre API, processamento assíncrono (Hangfire) e cache (Redis), permitindo escalar componentes de forma independente.
 - **Organização por domínio** — Entidades, value objects, agregados e regras de negócio concentrados na camada de Domain, isolados de infraestrutura e frameworks.
 
-## Como executar
+## Authentication
+
+JWT Bearer authentication is enabled. All endpoints require a valid token except:
+
+- `GET /api/health`
+- `POST /api/auth/login`
+
+### Default dev user (seeded on startup)
+
+| Field | Value |
+|---|---|
+| Username | `admin` |
+| Email | `admin@businessos.com` |
+| Password | `admin` |
+| Role | Admin |
+
+### API endpoints
+
+| Method | Route | Auth | Description |
+|---|---|---|---|
+| POST | `/api/auth/login` | Public | Authenticate with **email or username** and receive JWT |
+| GET | `/api/users` | Required | List all users |
+| GET | `/api/users/{id}` | Required | Get user by id |
+| POST | `/api/users` | Required | Create user |
+| PUT | `/api/users/{id}` | Required | Update user |
+| DELETE | `/api/users/{id}` | Required | Delete user |
+
+Swagger UI: `http://localhost:5143/swagger` — use **Authorize** with `Bearer {token}`.
+
+### Database
 
 ```bash
-cd backend
-dotnet restore
+# From project root — PostgreSQL on port 5433 (avoids conflict with local Postgres)
+docker-compose up -d
+
+# Start API (uses appsettings.Development.json → localhost:5433)
 dotnet run --project src/API
 ```
 
-API disponível em `https://localhost:7xxx` (ver `launchSettings.json`). Health check: `GET /api/health`.
+> If you use your own PostgreSQL instance, update `ConnectionStrings:DefaultConnection` in `appsettings.Development.json`.
 
 ## Estrutura
 

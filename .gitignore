@@ -80,3 +80,5 @@ docker-compose.override.yml
 # Redis / Hangfire (dados locais)
 # =========================
 dump.rdb
+
+tasks.md
